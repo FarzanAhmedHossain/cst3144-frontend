@@ -17,6 +17,10 @@ const API_BASE = (function () {
   return 'https://m01045573-after-school.onrender.com';
 })();
 
+// Checkout validation rules (regular expressions).
+const NAME_PATTERN = /^[A-Za-z]+(?: [A-Za-z]+)*$/; // letters only (single spaces allowed between names)
+const PHONE_PATTERN = /^[0-9]+$/;                  // numbers only
+
 const { createApp } = Vue;
 
 createApp({
@@ -30,6 +34,8 @@ createApp({
       sortOrder: 'asc', // asc | desc
       cart: [],         // [{ lesson, quantity }] - one entry per lesson
       showCart: false,  // false = lessons page, true = cart page
+      name: '',         // checkout form
+      phone: '',
     };
   },
 
@@ -41,6 +47,18 @@ createApp({
 
     cartTotal() {
       return this.cart.reduce((sum, item) => sum + item.lesson.price * item.quantity, 0);
+    },
+
+    // Checkout validation, done in JavaScript with regular expressions.
+    nameValid() {
+      return NAME_PATTERN.test(this.name.trim());
+    },
+    phoneValid() {
+      return PHONE_PATTERN.test(this.phone.trim());
+    },
+    // The checkout button is only enabled when both fields are valid.
+    canCheckout() {
+      return this.nameValid && this.phoneValid && this.cart.length > 0;
     },
 
     // The lessons in the order chosen by the user. Works on a copy so the
@@ -143,6 +161,11 @@ createApp({
     // The cart button switches between the lessons page and the cart page.
     toggleCart() {
       this.showCart = !this.showCart;
+    },
+
+    checkout() {
+      if (!this.canCheckout) return;
+      // Order submission is added in the next step.
     },
 
     formatPrice(price) {

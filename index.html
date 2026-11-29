@@ -107,6 +107,34 @@
             <strong>{{ formatPrice(cartTotal) }}</strong>
           </p>
         </section>
+
+        <!-- Checkout is part of the cart page -->
+        <section class="checkout">
+          <h3><i class="fa-solid fa-user-check"></i> Checkout</h3>
+
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" v-model="name" placeholder="e.g. Jane Doe" autocomplete="name"
+                   :class="{ invalid: name && !nameValid, valid: nameValid }">
+            <small class="hint" :class="{ error: name && !nameValid }">
+              {{ name && !nameValid ? 'Name must contain letters only.' : 'Letters only.' }}
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" v-model="phone" placeholder="e.g. 07123456789" autocomplete="tel"
+                   :class="{ invalid: phone && !phoneValid, valid: phoneValid }">
+            <small class="hint" :class="{ error: phone && !phoneValid }">
+              {{ phone && !phoneValid ? 'Phone must contain numbers only.' : 'Numbers only.' }}
+            </small>
+          </div>
+
+          <!-- Always visible; only enabled when Name and Phone are valid -->
+          <button class="btn-primary checkout-btn" v-on:click="checkout" :disabled="!canCheckout">
+            <i class="fa-solid fa-lock"></i> Checkout
+          </button>
+        </section>
       </div>
     </main>
   </div>
