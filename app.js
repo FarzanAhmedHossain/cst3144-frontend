@@ -29,6 +29,7 @@ createApp({
       sortBy: 'topic',  // topic | location | price | spaces
       sortOrder: 'asc', // asc | desc
       cart: [],         // [{ lesson, quantity }] - one entry per lesson
+      showCart: false,  // false = lessons page, true = cart page
     };
   },
 
@@ -36,6 +37,10 @@ createApp({
     // Total number of spaces in the cart.
     cartCount() {
       return this.cart.reduce((sum, item) => sum + item.quantity, 0);
+    },
+
+    cartTotal() {
+      return this.cart.reduce((sum, item) => sum + item.lesson.price * item.quantity, 0);
     },
 
     // The lessons in the order chosen by the user. Works on a copy so the
@@ -120,6 +125,24 @@ createApp({
       } else {
         this.cart.push({ lesson: { ...lesson }, quantity: 1 });
       }
+    },
+
+    // Removes ONE space of a lesson from the cart. The space goes back to the
+    // lesson on the lessons page (spacesLeft is worked out from the cart).
+    removeFromCart(item) {
+      item.quantity--;
+      if (item.quantity === 0) {
+        this.cart = this.cart.filter((i) => i !== item);
+      }
+      // Nothing left to show: go back to the lessons page.
+      if (this.cart.length === 0) {
+        this.showCart = false;
+      }
+    },
+
+    // The cart button switches between the lessons page and the cart page.
+    toggleCart() {
+      this.showCart = !this.showCart;
     },
 
     formatPrice(price) {

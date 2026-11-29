@@ -19,10 +19,20 @@
         <i class="fa-solid fa-graduation-cap"></i>
         <h1>{{ siteName }}</h1>
       </div>
-      <span class="cart-summary"><i class="fa-solid fa-cart-shopping"></i> {{ cartCount }}</span>
+      <!-- Only enabled once at least one lesson is in the cart -->
+      <button class="btn-light cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0">
+        <template v-if="showCart">
+          <i class="fa-solid fa-arrow-left"></i> Back to lessons
+        </template>
+        <template v-else>
+          <i class="fa-solid fa-cart-shopping"></i> Cart
+        </template>
+        <span class="badge">{{ cartCount }}</span>
+      </button>
     </header>
 
-    <main class="container">
+    <!-- ===================== LESSONS PAGE ===================== -->
+    <main class="container" v-if="!showCart">
       <section class="toolbar">
         <div class="control">
           <label for="sort-by"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by</label>
@@ -60,7 +70,7 @@
             <!-- Always visible; only enabled while there are spaces left -->
             <button class="btn-primary add-btn"
                     v-on:click="addToCart(lesson)"
-                    :disabled="spacesLeft(lesson) === 0">
+                    :disabled="spacesLeft(lesson) <= 0">
               <template v-if="spacesLeft(lesson) > 0">
                 <i class="fa-solid fa-cart-plus"></i> Add to cart
               </template>
@@ -71,6 +81,33 @@
           </div>
         </article>
       </section>
+    </main>
+
+    <!-- ===================== CART PAGE ===================== -->
+    <main class="container cart-page" v-else>
+      <h2 class="page-title"><i class="fa-solid fa-cart-shopping"></i> Your shopping cart</h2>
+
+      <div class="cart-layout">
+        <section class="cart-items">
+          <article class="cart-item" v-for="item in cart" :key="item.lesson._id">
+            <div class="cart-icon"><i :class="item.lesson.icon" aria-hidden="true"></i></div>
+            <div class="cart-info">
+              <h3>{{ item.lesson.topic }}</h3>
+              <p><i class="fa-solid fa-location-dot"></i> {{ item.lesson.location }}</p>
+              <p>{{ formatPrice(item.lesson.price) }} × {{ item.quantity }}
+                 = <strong>{{ formatPrice(item.lesson.price * item.quantity) }}</strong></p>
+            </div>
+            <button class="btn-danger" v-on:click="removeFromCart(item)">
+              <i class="fa-solid fa-trash"></i> Remove
+            </button>
+          </article>
+
+          <p class="cart-total" v-if="cart.length">
+            Total ({{ cartCount }} {{ cartCount === 1 ? 'space' : 'spaces' }}):
+            <strong>{{ formatPrice(cartTotal) }}</strong>
+          </p>
+        </section>
+      </div>
     </main>
   </div>
 
