@@ -22,7 +22,22 @@
     </header>
 
     <main class="container">
-      <p>Lessons will be listed here.</p>
+      <p v-if="loading" class="status"><i class="fa-solid fa-spinner fa-spin"></i> Loading lessons…</p>
+      <p v-if="error" class="status error"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
+
+      <section class="lesson-grid">
+        <article class="lesson-card" v-for="lesson in lessons" :key="lesson._id">
+          <div class="lesson-media">
+            <i :class="lesson.icon" aria-hidden="true"></i>
+          </div>
+          <div class="lesson-body">
+            <h2>{{ lesson.topic }}</h2>
+            <p><i class="fa-solid fa-location-dot"></i> <strong>Location:</strong> {{ lesson.location }}</p>
+            <p><i class="fa-solid fa-sterling-sign"></i> <strong>Price:</strong> {{ formatPrice(lesson.price) }}</p>
+            <p><i class="fa-solid fa-users"></i> <strong>Spaces:</strong> {{ lesson.space }}</p>
+          </div>
+        </article>
+      </section>
     </main>
   </div>
 
