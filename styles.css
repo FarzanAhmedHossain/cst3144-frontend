@@ -297,3 +297,5 @@ select:focus, input:focus { outline: 2px solid var(--primary); outline-offset: 1
   .cart-item { flex-wrap: wrap; }
   .cart-item button { width: 100%; }
 }
+
+.sold-out { margin: 6px 0 0; text-align: center; color: var(--danger); font-size: 0.9rem; font-weight: 600; }
