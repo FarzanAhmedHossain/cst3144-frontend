@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>After School Classes</title>
+
+  <!-- Font Awesome icons (external CSS library, loaded from CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Vue.js 3 (global build) -->
+  <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"></script>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header class="site-header">
+      <div class="brand">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <h1>{{ siteName }}</h1>
+      </div>
+    </header>
+
+    <main class="container">
+      <p>Lessons will be listed here.</p>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
