@@ -238,3 +238,18 @@ select:focus, input:focus { outline: 2px solid var(--primary); outline-offset: 1
 .hint.error { color: var(--danger); }
 
 .checkout-btn { width: 100%; font-weight: 600; }
+
+.confirmation {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 20px 24px;
+  background: #eafaf1;
+  border: 1px solid #b7e7cb;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.confirmation > i { font-size: 2.4rem; color: var(--success); }
+.confirmation h3 { margin: 0 0 6px; color: var(--success); }
+.muted { color: var(--muted); font-size: 0.9rem; }

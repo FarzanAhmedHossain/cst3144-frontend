@@ -36,6 +36,9 @@ createApp({
       showCart: false,  // false = lessons page, true = cart page
       name: '',         // checkout form
       phone: '',
+      submitting: false,
+      checkoutError: '',
+      confirmation: null, // details of the last order, shown after checkout
     };
   },
 
@@ -58,7 +61,7 @@ createApp({
     },
     // The checkout button is only enabled when both fields are valid.
     canCheckout() {
-      return this.nameValid && this.phoneValid && this.cart.length > 0;
+      return this.nameValid && this.phoneValid && this.cart.length > 0 && !this.submitting;
     },
 
     // The lessons in the order chosen by the user. Works on a copy so the
@@ -161,11 +164,72 @@ createApp({
     // The cart button switches between the lessons page and the cart page.
     toggleCart() {
       this.showCart = !this.showCart;
+      this.confirmation = null;
     },
 
+    // Checkout:
+    //  1. POST /orders          - save the order in the "order" collection
+    //  2. PUT /lessons/:id      - for every lesson in the order, set its
+    //                             available spaces to the new number
+    //  3. show a confirmation message and empty the cart
     checkout() {
       if (!this.canCheckout) return;
-      // Order submission is added in the next step.
+
+      const items = this.cart.map((i) => ({ lesson: i.lesson, quantity: i.quantity }));
+      const order = {
+        name: this.name.trim(),
+        phone: this.phone.trim(),
+        lessons: items.map((i) => ({ lessonId: i.lesson._id, quantity: i.quantity })),
+      };
+      const jsonHeaders = { 'Content-Type': 'application/json' };
+
+      this.submitting = true;
+      this.checkoutError = '';
+
+      this.apiFetch('/orders', {
+        method: 'POST',
+        headers: jsonHeaders,
+        body: JSON.stringify(order),
+      })
+        .then((saved) => {
+          // Update the spaces of every lesson that was ordered. We read the
+          // latest value first so the new number is always correct, even if
+          // the spaces were changed elsewhere (e.g. from Postman).
+          const updates = items.map((i) =>
+            this.apiFetch(`/lessons/${i.lesson._id}`).then((latest) =>
+              this.apiFetch(`/lessons/${i.lesson._id}`, {
+                method: 'PUT',
+                headers: jsonHeaders,
+                body: JSON.stringify({ space: Math.max(0, latest.space - i.quantity) }),
+              })
+            )
+          );
+          return Promise.all(updates).then(() => saved);
+        })
+        .then((saved) => {
+          this.confirmation = {
+            orderId: saved.orderId,
+            name: order.name,
+            spaces: items.reduce((sum, i) => sum + i.quantity, 0),
+            total: items.reduce((sum, i) => sum + i.lesson.price * i.quantity, 0),
+          };
+          this.cart = [];
+          this.name = '';
+          this.phone = '';
+          return this.loadLessons(); // refresh the spaces shown on the lessons page
+        })
+        .catch((err) => {
+          this.checkoutError = `Sorry, the order could not be submitted: ${err.message}`;
+        })
+        .finally(() => {
+          this.submitting = false;
+        });
+    },
+
+    // Leaves the confirmation screen and goes back to the lessons.
+    continueShopping() {
+      this.confirmation = null;
+      this.showCart = false;
     },
 
     formatPrice(price) {

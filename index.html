@@ -87,7 +87,22 @@
     <main class="container cart-page" v-else>
       <h2 class="page-title"><i class="fa-solid fa-cart-shopping"></i> Your shopping cart</h2>
 
-      <div class="cart-layout">
+      <!-- Shown after the checkout button is clicked and the order is saved -->
+      <section class="confirmation" v-if="confirmation" role="status">
+        <i class="fa-solid fa-circle-check"></i>
+        <div>
+          <h3>Order submitted!</h3>
+          <p>Thank you, {{ confirmation.name }}. Your order for {{ confirmation.spaces }}
+             {{ confirmation.spaces === 1 ? 'space' : 'spaces' }}
+             ({{ formatPrice(confirmation.total) }}) has been submitted.</p>
+          <p class="muted">Order reference: {{ confirmation.orderId }}</p>
+          <button class="btn-primary" v-on:click="continueShopping">
+            <i class="fa-solid fa-arrow-left"></i> Back to lessons
+          </button>
+        </div>
+      </section>
+
+      <div class="cart-layout" v-else>
         <section class="cart-items">
           <article class="cart-item" v-for="item in cart" :key="item.lesson._id">
             <div class="cart-icon"><i :class="item.lesson.icon" aria-hidden="true"></i></div>
@@ -132,8 +147,10 @@
 
           <!-- Always visible; only enabled when Name and Phone are valid -->
           <button class="btn-primary checkout-btn" v-on:click="checkout" :disabled="!canCheckout">
-            <i class="fa-solid fa-lock"></i> Checkout
+            <template v-if="submitting"><i class="fa-solid fa-spinner fa-spin"></i> Submitting…</template>
+            <template v-else><i class="fa-solid fa-lock"></i> Checkout</template>
           </button>
+          <p class="hint error" v-if="checkoutError">{{ checkoutError }}</p>
         </section>
       </div>
     </main>
