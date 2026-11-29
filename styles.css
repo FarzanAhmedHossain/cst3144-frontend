@@ -111,7 +111,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 120px;
+  aspect-ratio: 2 / 1;
   background: linear-gradient(135deg, #e8edff, #fff3ea);
   color: var(--primary);
   font-size: 3rem;
@@ -285,7 +285,7 @@ select:focus, input:focus { outline: 2px solid var(--primary); outline-offset: 1
 
 .teacher-banner button { padding: 4px 12px; margin-left: auto; }
 
-.lesson-media img { width: 100%; height: 100%; object-fit: cover; }
+.lesson-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Small screens ---------- */
 
