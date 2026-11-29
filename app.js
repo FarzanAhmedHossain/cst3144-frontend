@@ -41,6 +41,8 @@ createApp({
       confirmation: null, // details of the last order, shown after checkout
       searchQuery: '',
       searchTimer: null,
+      teachers: [],          // from GET /teachers
+      selectedTeacherId: '', // '' = all teachers
       requestCounter: 0,  // used to ignore out-of-date responses
     };
   },
@@ -52,6 +54,10 @@ createApp({
       clearTimeout(this.searchTimer);
       this.searchTimer = setTimeout(() => this.loadLessons(), 300);
     },
+    // Choosing a teacher reloads the list with only their lessons.
+    selectedTeacherId() {
+      this.loadLessons();
+    },
   },
 
   computed: {
@@ -62,6 +68,10 @@ createApp({
 
     cartTotal() {
       return this.cart.reduce((sum, item) => sum + item.lesson.price * item.quantity, 0);
+    },
+
+    selectedTeacher() {
+      return this.teachers.find((t) => t._id === this.selectedTeacherId) || null;
     },
 
     // Checkout validation, done in JavaScript with regular expressions.
@@ -102,6 +112,7 @@ createApp({
   },
 
   created() {
+    this.loadTeachers();
     this.loadLessons();
   },
 
@@ -120,12 +131,21 @@ createApp({
     },
 
     // Loads the lessons to show from the back-end:
-    //  - GET /lessons          when there is no search text
-    //  - GET /search?q=<text>  when the user has typed something
-    //    (the search itself happens on the server, in MongoDB)
+    //  - GET /lessons                when there is no search and no teacher
+    //  - GET /teachers/:id/lessons   when a teacher is chosen
+    //  - GET /search?q=<text>        when the user has typed something
+    //    (the search itself happens on the server, in MongoDB), optionally
+    //    limited to the chosen teacher with &teacherId=<id>
     loadLessons() {
       const query = this.searchQuery.trim();
-      const path = query ? `/search?q=${encodeURIComponent(query)}` : '/lessons';
+      const teacherId = this.selectedTeacherId;
+      let path = '/lessons';
+      if (query) {
+        path = `/search?q=${encodeURIComponent(query)}`;
+        if (teacherId) path += `&teacherId=${encodeURIComponent(teacherId)}`;
+      } else if (teacherId) {
+        path = `/teachers/${encodeURIComponent(teacherId)}/lessons`;
+      }
 
       const requestId = ++this.requestCounter;
       this.loading = true;
@@ -153,6 +173,22 @@ createApp({
         const fresh = lessons.find((l) => l._id === item.lesson._id);
         if (fresh) item.lesson = { ...fresh };
       }
+    },
+
+    // GET /teachers - used for the "Teacher" drop-down.
+    loadTeachers() {
+      return this.apiFetch('/teachers')
+        .then((teachers) => {
+          this.teachers = teachers;
+        })
+        .catch((err) => {
+          console.error('Could not load teachers', err);
+        });
+    },
+
+    teacherName(lesson) {
+      const teacher = this.teachers.find((t) => t._id === lesson.teacherId);
+      return teacher ? `${teacher.firstName} ${teacher.lastName}` : '';
     },
 
     clearSearch() {

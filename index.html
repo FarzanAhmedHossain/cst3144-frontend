@@ -45,6 +45,15 @@
           </div>
         </div>
         <div class="control">
+          <label for="teacher"><i class="fa-solid fa-chalkboard-user"></i> Teacher</label>
+          <select id="teacher" v-model="selectedTeacherId">
+            <option value="">All teachers</option>
+            <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
+              {{ teacher.firstName }} {{ teacher.lastName }} ({{ teacher.lessonIds.length }})
+            </option>
+          </select>
+        </div>
+        <div class="control">
           <label for="sort-by"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by</label>
           <select id="sort-by" v-model="sortBy">
             <option value="topic">Subject</option>
@@ -61,6 +70,12 @@
           </div>
         </div>
       </section>
+
+      <p v-if="selectedTeacher" class="teacher-banner">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        Showing lessons taught by <strong>{{ selectedTeacher.firstName }} {{ selectedTeacher.lastName }}</strong>
+        <button class="btn-light" v-on:click="selectedTeacherId = ''">Show all</button>
+      </p>
 
       <p v-if="loading" class="status"><i class="fa-solid fa-spinner fa-spin"></i> Loading lessons…</p>
       <p v-if="error" class="status error"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
@@ -79,6 +94,7 @@
             <p><i class="fa-solid fa-location-dot"></i> <strong>Location:</strong> {{ lesson.location }}</p>
             <p><i class="fa-solid fa-sterling-sign"></i> <strong>Price:</strong> {{ formatPrice(lesson.price) }}</p>
             <p><i class="fa-solid fa-users"></i> <strong>Spaces:</strong> {{ spacesLeft(lesson) }}</p>
+            <p v-if="teacherName(lesson)"><i class="fa-solid fa-chalkboard-user"></i> <strong>Teacher:</strong> {{ teacherName(lesson) }}</p>
           </div>
           <div class="lesson-actions">
             <!-- Always visible; only enabled while there are spaces left -->

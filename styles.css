@@ -268,3 +268,19 @@ select:focus, input:focus { outline: 2px solid var(--primary); outline-offset: 1
   background: transparent;
   color: var(--muted);
 }
+
+/* ---------- Teacher filter ---------- */
+
+.teacher-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: #e8edff;
+  color: var(--primary-dark);
+}
+
+.teacher-banner button { padding: 4px 12px; margin-left: auto; }
