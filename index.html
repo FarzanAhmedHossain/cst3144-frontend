@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>After School Classes</title>
+  <title>Afterbell · After School Classes</title>
+  <meta name="description" content="Book after school classes and activities: art, coding, music, sport and more.">
+
+  <!-- Fonts (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 
   <!-- Font Awesome icons (external CSS library, loaded from CDN) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -14,175 +20,398 @@
 </head>
 <body>
   <div id="app" v-cloak>
-    <header class="site-header">
-      <div class="brand">
-        <i class="fa-solid fa-graduation-cap"></i>
-        <h1>{{ siteName }}</h1>
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="site-header" :class="{ scrolled: scrolled || showCart }">
+      <div class="header-inner">
+        <a href="#top" class="brand" v-on:click.prevent="scrollTo('top')">
+          <span class="brand-mark"><i class="fa-solid fa-bell"></i></span>
+          <span class="brand-name">{{ siteName }}</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Sections">
+          <a href="#classes" v-on:click.prevent="scrollTo('classes')">Classes</a>
+          <a href="#teachers" v-on:click.prevent="scrollTo('teachers')">Teachers</a>
+          <a href="#why" v-on:click.prevent="scrollTo('why')">Why Afterbell</a>
+        </nav>
+
+        <!-- Only enabled once at least one lesson is in the cart -->
+        <button class="cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0"
+                :class="{ active: showCart }">
+          <template v-if="showCart">
+            <i class="fa-solid fa-arrow-left"></i><span class="cart-label">Back to lessons</span>
+          </template>
+          <template v-else>
+            <i class="fa-solid fa-basket-shopping"></i><span class="cart-label">Cart</span>
+          </template>
+          <span class="badge" :class="{ bump: bumpCart }">{{ cartCount }}</span>
+        </button>
       </div>
-      <!-- Only enabled once at least one lesson is in the cart -->
-      <button class="btn-light cart-btn" v-on:click="toggleCart" :disabled="cartCount === 0">
-        <template v-if="showCart">
-          <i class="fa-solid fa-arrow-left"></i> Back to lessons
-        </template>
-        <template v-else>
-          <i class="fa-solid fa-cart-shopping"></i> Cart
-        </template>
-        <span class="badge">{{ cartCount }}</span>
-      </button>
     </header>
 
     <!-- ===================== LESSONS PAGE ===================== -->
-    <main class="container" v-if="!showCart">
-      <section class="toolbar">
-        <div class="control search-control">
-          <label for="search"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
-          <div class="search-box">
-            <input id="search" type="search" v-model="searchQuery"
-                   placeholder="Subject, location, price or spaces…">
-            <button v-if="searchQuery" class="clear-btn" v-on:click="clearSearch" title="Clear search">
-              <i class="fa-solid fa-xmark"></i>
+    <main v-if="!showCart" id="top">
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> After school, sorted</span>
+            <h1>When the bell rings,<br><span class="highlight">the fun begins.</span></h1>
+            <p class="lead">Art, coding, music, sport and more, in small friendly groups across North London.
+               Pick a class, grab a space, and you're done.</p>
+            <div class="hero-actions">
+              <button class="btn btn-sun btn-lg" v-on:click="scrollTo('classes')">
+                Browse classes <i class="fa-solid fa-arrow-down"></i>
+              </button>
+              <button class="btn btn-ghost btn-lg" v-on:click="scrollTo('teachers')">
+                Meet the teachers
+              </button>
+            </div>
+
+            <dl class="stats">
+              <div><dt>Classes</dt><dd v-count-up="stats.classes">0</dd></div>
+              <div><dt>Teachers</dt><dd v-count-up="stats.teachers">0</dd></div>
+              <div><dt>Spaces left</dt><dd v-count-up="stats.spaces">0</dd></div>
+              <div><dt>Locations</dt><dd v-count-up="stats.locations">0</dd></div>
+            </dl>
+          </div>
+
+          <!-- Floating cards made from real lessons -->
+          <div class="hero-art">
+            <div class="ring" aria-hidden="true"></div>
+            <!-- Clicking a card scrolls down to that lesson in "Browse classes" -->
+            <button v-for="(lesson, i) in heroLessons" :key="lesson._id" type="button"
+                    class="float-card" :class="'fc-' + i"
+                    v-on:click="goToLesson(lesson)" :aria-label="'See the ' + lesson.topic + ' class'">
+              <img :src="imageUrl(lesson)" alt="">
+              <span class="fc-body">
+                <strong>{{ lesson.topic }}</strong>
+                <span><i class="fa-solid fa-location-dot"></i> {{ lesson.location }}</span>
+              </span>
+              <span class="fc-price">{{ formatPrice(lesson.price) }}</span>
+              <span class="fc-go"><i class="fa-solid fa-arrow-down"></i> See class</span>
             </button>
+            <div class="sticker" aria-hidden="true">5 kids<br>per class</div>
           </div>
         </div>
-        <div class="control">
-          <label for="teacher"><i class="fa-solid fa-chalkboard-user"></i> Teacher</label>
-          <select id="teacher" v-model="selectedTeacherId">
-            <option value="">All teachers</option>
-            <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
-              {{ teacher.firstName }} {{ teacher.lastName }} ({{ teacher.lessonIds.length }})
-            </option>
-          </select>
+        <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 40 C 240 90 480 0 720 30 S 1200 80 1440 30 L1440 80 L0 80 Z"></path>
+        </svg>
+      </section>
+
+      <!-- Classes -->
+      <section class="section" id="classes">
+        <div class="container">
+          <div class="section-head" v-reveal>
+            <span class="eyebrow dark">Find their thing</span>
+            <h2>Browse classes</h2>
+            <p>Search anything: a subject, a place, a price or the number of spaces.</p>
+          </div>
+
+          <div class="toolbar" v-reveal>
+            <div class="control search-control">
+              <label for="search">Search</label>
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input id="search" type="search" v-model="searchQuery"
+                       placeholder="Try “art”, “Hendon” or “90”…" autocomplete="off">
+                <i v-if="loading && searchQuery" class="fa-solid fa-circle-notch fa-spin search-spinner"></i>
+                <button v-else-if="searchQuery" class="clear-btn" v-on:click="clearSearch" title="Clear search" aria-label="Clear search">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+            <div class="control">
+              <label for="teacher">Teacher</label>
+              <select id="teacher" v-model="selectedTeacherId">
+                <option value="">All teachers</option>
+                <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
+                  {{ teacher.firstName }} {{ teacher.lastName }} ({{ teacher.lessonIds.length }})
+                </option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="sort-by">Sort by</label>
+              <select id="sort-by" v-model="sortBy">
+                <option value="topic">Subject</option>
+                <option value="location">Location</option>
+                <option value="price">Price</option>
+                <option value="spaces">Spaces</option>
+              </select>
+            </div>
+            <div class="control">
+              <span class="label">Order</span>
+              <div class="segmented" role="radiogroup" aria-label="Sort order">
+                <label :class="{ on: sortOrder === 'asc' }">
+                  <input type="radio" value="asc" v-model="sortOrder">
+                  <i class="fa-solid fa-arrow-up-short-wide"></i> Ascending
+                </label>
+                <label :class="{ on: sortOrder === 'desc' }">
+                  <input type="radio" value="desc" v-model="sortOrder">
+                  <i class="fa-solid fa-arrow-down-wide-short"></i> Descending
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- What is being shown + active filters -->
+          <div class="result-bar">
+            <p class="result-count">
+              <template v-if="!loading || lessons.length">{{ resultSummary }}</template>
+              <template v-else>Loading classes…</template>
+            </p>
+            <div class="chips">
+              <button v-if="searchQuery" class="chip" v-on:click="clearSearch">
+                “{{ searchQuery }}” <i class="fa-solid fa-xmark"></i>
+              </button>
+              <button v-if="selectedTeacher" class="chip" v-on:click="selectedTeacherId = ''">
+                {{ selectedTeacher.firstName }} {{ selectedTeacher.lastName }} <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+
+          <p v-if="error" class="notice error"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+            <button class="btn btn-small" v-on:click="loadLessons">Try again</button></p>
+          <p v-if="slowServer" class="notice"><i class="fa-solid fa-mug-hot"></i>
+            Waking up the server. Free hosting can take up to a minute the first time.</p>
+
+          <!-- Placeholder cards while the first load is in progress -->
+          <div v-if="loading && lessons.length === 0" class="lesson-grid">
+            <div v-for="n in 8" :key="n" class="lesson-card skeleton">
+              <div class="sk-media"></div>
+              <div class="sk-line w60"></div>
+              <div class="sk-line w40"></div>
+              <div class="sk-line w80"></div>
+            </div>
+          </div>
+
+          <div v-else-if="!loading && !error && lessons.length === 0" class="empty">
+            <i class="fa-regular fa-face-meh-blank"></i>
+            <h3>No classes match</h3>
+            <p>Try another word, or clear the filters.</p>
+            <button class="btn btn-primary" v-on:click="clearFilters">Clear filters</button>
+          </div>
+
+          <!-- The lesson list (v-for) - cards glide to their new place when sorted -->
+          <transition-group v-else tag="section" name="card" class="lesson-grid" :class="{ dim: loading }">
+            <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id"
+                     :id="'lesson-' + lesson._id"
+                     :class="{ popped: poppedLessonId === lesson._id, full: spacesLeft(lesson) <= 0, spotlight: spotlightId === lesson._id }">
+              <div class="lesson-media">
+                <img v-if="lesson.image && !brokenImages[lesson._id]"
+                     :src="imageUrl(lesson)" :alt="lesson.topic" loading="lazy"
+                     v-on:error="imageFailed(lesson)">
+                <i v-else :class="lesson.icon" aria-hidden="true"></i>
+                <span class="price-tag">{{ formatPrice(lesson.price) }}</span>
+                <span v-if="cartQuantity(lesson._id)" class="in-cart-tag">
+                  <i class="fa-solid fa-check"></i> {{ cartQuantity(lesson._id) }} in cart
+                </span>
+              </div>
+              <div class="lesson-body">
+                <div class="lesson-title">
+                  <span class="subject-icon"><i :class="lesson.icon"></i></span>
+                  <h3>{{ lesson.topic }}</h3>
+                </div>
+                <ul class="meta">
+                  <li><i class="fa-solid fa-location-dot"></i> <span class="k">Location:</span> {{ lesson.location }}</li>
+                  <li><i class="fa-solid fa-sterling-sign"></i> <span class="k">Price:</span> {{ formatPrice(lesson.price) }}</li>
+                  <li><i class="fa-solid fa-users"></i> <span class="k">Spaces:</span> <strong class="spaces-num">{{ spacesLeft(lesson) }}</strong></li>
+                  <li v-if="teacherName(lesson)">
+                    <span class="mini-avatar" :style="{ background: avatarColour(teacherOf(lesson)) }">{{ initials(teacherOf(lesson)) }}</span>
+                    <span class="k">Teacher:</span> {{ teacherName(lesson) }}
+                  </li>
+                </ul>
+                <div class="pips" :title="spacesLeft(lesson) + ' spaces left'">
+                  <span v-for="(free, i) in spacePips(lesson)" :key="i" class="pip" :class="{ free }"></span>
+                  <span class="pip-label" :class="{ low: spacesLeft(lesson) > 0 && spacesLeft(lesson) <= 2 }">
+                    <template v-if="spacesLeft(lesson) <= 0">Fully booked</template>
+                    <template v-else-if="spacesLeft(lesson) <= 2">Only {{ spacesLeft(lesson) }} left!</template>
+                    <template v-else>{{ spacesLeft(lesson) }} spaces left</template>
+                  </span>
+                </div>
+              </div>
+              <div class="lesson-actions">
+                <!-- Always visible; only enabled while there are spaces left -->
+                <button class="btn btn-primary add-btn"
+                        v-on:click="addToCart(lesson)"
+                        :disabled="spacesLeft(lesson) <= 0">
+                  <i class="fa-solid fa-cart-plus"></i> Add to cart
+                </button>
+              </div>
+            </article>
+          </transition-group>
         </div>
-        <div class="control">
-          <label for="sort-by"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by</label>
-          <select id="sort-by" v-model="sortBy">
-            <option value="topic">Subject</option>
-            <option value="location">Location</option>
-            <option value="price">Price</option>
-            <option value="spaces">Spaces</option>
-          </select>
-        </div>
-        <div class="control">
-          <span class="label">Order</span>
-          <div class="radio-group">
-            <label><input type="radio" value="asc" v-model="sortOrder"> Ascending</label>
-            <label><input type="radio" value="desc" v-model="sortOrder"> Descending</label>
+      </section>
+
+      <!-- Teachers -->
+      <section class="section alt" id="teachers">
+        <div class="container">
+          <div class="section-head" v-reveal>
+            <span class="eyebrow dark">The friendly faces</span>
+            <h2>Meet the teachers</h2>
+            <p>Pick a teacher to see every class they run.</p>
+          </div>
+          <div class="teacher-grid" v-reveal>
+            <article v-for="teacher in teachers" :key="teacher._id" class="teacher-card"
+                     :class="{ selected: selectedTeacherId === teacher._id }">
+              <span class="avatar" :style="{ background: avatarColour(teacher) }">{{ initials(teacher) }}</span>
+              <h3>{{ teacher.firstName }} {{ teacher.lastName }}</h3>
+              <p class="subjects">{{ teacherSubjects(teacher) }}</p>
+              <p class="count">{{ teacher.lessonIds.length }} {{ teacher.lessonIds.length === 1 ? 'class' : 'classes' }}</p>
+              <button class="btn btn-outline" v-on:click="showTeacher(teacher)">
+                <template v-if="selectedTeacherId === teacher._id"><i class="fa-solid fa-xmark"></i> Show everyone</template>
+                <template v-else>See their classes <i class="fa-solid fa-arrow-right"></i></template>
+              </button>
+            </article>
           </div>
         </div>
       </section>
 
-      <p v-if="selectedTeacher" class="teacher-banner">
-        <i class="fa-solid fa-chalkboard-user"></i>
-        Showing lessons taught by <strong>{{ selectedTeacher.firstName }} {{ selectedTeacher.lastName }}</strong>
-        <button class="btn-light" v-on:click="selectedTeacherId = ''">Show all</button>
-      </p>
-
-      <p v-if="loading" class="status"><i class="fa-solid fa-spinner fa-spin"></i> Loading lessons…</p>
-      <p v-if="error" class="status error"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
-
-      <p v-if="!loading && !error && lessons.length === 0" class="status">
-        <i class="fa-solid fa-circle-info"></i> No lessons match your search.
-      </p>
-
-      <section class="lesson-grid">
-        <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
-          <div class="lesson-media">
-            <img v-if="lesson.image && !brokenImages[lesson._id]"
-                 :src="imageUrl(lesson)" :alt="lesson.topic"
-                 v-on:error="imageFailed(lesson)">
-            <i v-else :class="lesson.icon" aria-hidden="true"></i>
+      <!-- Why -->
+      <section class="section" id="why">
+        <div class="container">
+          <div class="section-head" v-reveal>
+            <span class="eyebrow dark">Why Afterbell</span>
+            <h2>Small groups, big smiles</h2>
           </div>
-          <div class="lesson-body">
-            <h2>{{ lesson.topic }}</h2>
-            <p><i class="fa-solid fa-location-dot"></i> <strong>Location:</strong> {{ lesson.location }}</p>
-            <p><i class="fa-solid fa-sterling-sign"></i> <strong>Price:</strong> {{ formatPrice(lesson.price) }}</p>
-            <p><i class="fa-solid fa-users"></i> <strong>Spaces:</strong> {{ spacesLeft(lesson) }}</p>
-            <p v-if="teacherName(lesson)"><i class="fa-solid fa-chalkboard-user"></i> <strong>Teacher:</strong> {{ teacherName(lesson) }}</p>
+          <div class="why-grid" v-reveal>
+            <div class="why-card c1"><i class="fa-solid fa-children"></i><h3>Tiny groups</h3>
+              <p>Five spaces per class, so every child gets noticed.</p></div>
+            <div class="why-card c2"><i class="fa-solid fa-map-location-dot"></i><h3>Close to home</h3>
+              <p>{{ stats.locations || 'Several' }} friendly venues across North London.</p></div>
+            <div class="why-card c3"><i class="fa-solid fa-chalkboard-user"></i><h3>Caring teachers</h3>
+              <p>{{ stats.teachers || 'Our' }} teachers who love what they do.</p></div>
+            <div class="why-card c4"><i class="fa-solid fa-bolt"></i><h3>Book in a minute</h3>
+              <p>Add a space, give a name and number, done.</p></div>
           </div>
-          <div class="lesson-actions">
-            <!-- Always visible; only enabled while there are spaces left -->
-            <button class="btn-primary add-btn"
-                    v-on:click="addToCart(lesson)"
-                    :disabled="spacesLeft(lesson) <= 0">
-              <i class="fa-solid fa-cart-plus"></i> Add to cart
-            </button>
-            <p class="sold-out" v-if="spacesLeft(lesson) <= 0">No spaces left</p>
-          </div>
-        </article>
+        </div>
       </section>
     </main>
 
     <!-- ===================== CART PAGE ===================== -->
-    <main class="container cart-page" v-else>
-      <h2 class="page-title"><i class="fa-solid fa-cart-shopping"></i> Your shopping cart</h2>
+    <main class="cart-page" v-else>
+      <div class="container">
 
-      <!-- Shown after the checkout button is clicked and the order is saved -->
-      <section class="confirmation" v-if="confirmation" role="status">
-        <i class="fa-solid fa-circle-check"></i>
-        <div>
-          <h3>Order submitted!</h3>
-          <p>Thank you, {{ confirmation.name }}. Your order for {{ confirmation.spaces }}
+        <!-- Shown after the checkout button is clicked and the order is saved -->
+        <section class="confirmation" v-if="confirmation" role="status">
+          <div class="confetti" aria-hidden="true"><i v-for="n in 14" :key="n"></i></div>
+          <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24"></circle>
+            <path d="M15 27 l7 7 l15 -16"></path>
+          </svg>
+          <h2>Order submitted!</h2>
+          <p>Thank you, <strong>{{ confirmation.name }}</strong>. Your order for {{ confirmation.spaces }}
              {{ confirmation.spaces === 1 ? 'space' : 'spaces' }}
              ({{ formatPrice(confirmation.total) }}) has been submitted.</p>
-          <p class="muted">Order reference: {{ confirmation.orderId }}</p>
-          <button class="btn-primary" v-on:click="continueShopping">
+          <p class="muted">{{ confirmation.lessons.join(', ') }}</p>
+          <p class="muted">Order reference: <code>{{ confirmation.orderId }}</code></p>
+          <button class="btn btn-primary btn-lg" v-on:click="continueShopping">
             <i class="fa-solid fa-arrow-left"></i> Back to lessons
           </button>
-        </div>
-      </section>
-
-      <div class="cart-layout" v-else>
-        <section class="cart-items">
-          <article class="cart-item" v-for="item in cart" :key="item.lesson._id">
-            <div class="cart-icon"><i :class="item.lesson.icon" aria-hidden="true"></i></div>
-            <div class="cart-info">
-              <h3>{{ item.lesson.topic }}</h3>
-              <p><i class="fa-solid fa-location-dot"></i> {{ item.lesson.location }}</p>
-              <p>{{ formatPrice(item.lesson.price) }} × {{ item.quantity }}
-                 = <strong>{{ formatPrice(item.lesson.price * item.quantity) }}</strong></p>
-            </div>
-            <button class="btn-danger" v-on:click="removeFromCart(item)">
-              <i class="fa-solid fa-trash"></i> Remove
-            </button>
-          </article>
-
-          <p class="cart-total" v-if="cart.length">
-            Total ({{ cartCount }} {{ cartCount === 1 ? 'space' : 'spaces' }}):
-            <strong>{{ formatPrice(cartTotal) }}</strong>
-          </p>
         </section>
 
-        <!-- Checkout is part of the cart page -->
-        <section class="checkout">
-          <h3><i class="fa-solid fa-user-check"></i> Checkout</h3>
-
-          <div class="field">
-            <label for="name">Name</label>
-            <input id="name" type="text" v-model="name" placeholder="e.g. Jane Doe" autocomplete="name"
-                   :class="{ invalid: name && !nameValid, valid: nameValid }">
-            <small class="hint" :class="{ error: name && !nameValid }">
-              {{ name && !nameValid ? 'Name must contain letters only.' : 'Letters only.' }}
-            </small>
+        <template v-else>
+          <div class="cart-head">
+            <h2><i class="fa-solid fa-basket-shopping"></i> Your cart</h2>
+            <p>{{ cartCount }} {{ cartCount === 1 ? 'space' : 'spaces' }} in {{ cart.length }} {{ cart.length === 1 ? 'class' : 'classes' }}</p>
           </div>
 
-          <div class="field">
-            <label for="phone">Phone</label>
-            <input id="phone" type="tel" v-model="phone" placeholder="e.g. 07123456789" autocomplete="tel"
-                   :class="{ invalid: phone && !phoneValid, valid: phoneValid }">
-            <small class="hint" :class="{ error: phone && !phoneValid }">
-              {{ phone && !phoneValid ? 'Phone must contain numbers only.' : 'Numbers only.' }}
-            </small>
-          </div>
+          <div class="cart-layout">
+            <transition-group tag="section" name="list" class="cart-items">
+              <article class="cart-item" v-for="item in cart" :key="item.lesson._id">
+                <img class="cart-thumb" v-if="!brokenImages[item.lesson._id]" :src="imageUrl(item.lesson)" :alt="item.lesson.topic">
+                <div class="cart-thumb icon" v-else><i :class="item.lesson.icon"></i></div>
+                <div class="cart-info">
+                  <h3>{{ item.lesson.topic }}</h3>
+                  <p><i class="fa-solid fa-location-dot"></i> {{ item.lesson.location }}
+                    <template v-if="teacherName(item.lesson)"> · {{ teacherName(item.lesson) }}</template></p>
+                  <p class="unit">{{ formatPrice(item.lesson.price) }} per space</p>
+                </div>
+                <div class="stepper" aria-label="Spaces">
+                  <button class="step remove-one" v-on:click="removeFromCart(item)" title="Remove one space" aria-label="Remove one space">
+                    <i class="fa-solid fa-minus"></i>
+                  </button>
+                  <span class="qty">{{ item.quantity }}</span>
+                  <button class="step" v-on:click="increase(item)" :disabled="spacesLeft(item.lesson) <= 0"
+                          title="Add one more space" aria-label="Add one more space">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                </div>
+                <strong class="line-total">{{ formatPrice(item.lesson.price * item.quantity) }}</strong>
+                <button class="icon-btn remove-btn" v-on:click="removeAll(item)" title="Remove from cart" aria-label="Remove from cart">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </article>
+            </transition-group>
 
-          <!-- Always visible; only enabled when Name and Phone are valid -->
-          <button class="btn-primary checkout-btn" v-on:click="checkout" :disabled="!canCheckout">
-            <template v-if="submitting"><i class="fa-solid fa-spinner fa-spin"></i> Submitting…</template>
-            <template v-else><i class="fa-solid fa-lock"></i> Checkout</template>
-          </button>
-          <p class="hint error" v-if="checkoutError">{{ checkoutError }}</p>
-        </section>
+            <!-- Checkout is part of the cart page -->
+            <aside class="checkout">
+              <h3>Checkout</h3>
+              <div class="summary">
+                <div><span>Spaces</span><span>{{ cartCount }}</span></div>
+                <div class="total"><span>Total</span><span>{{ formatPrice(cartTotal) }}</span></div>
+              </div>
+
+              <div class="field" :class="{ invalid: name && !nameValid, valid: nameValid }">
+                <label for="name">Name</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-user"></i>
+                  <input id="name" type="text" v-model="name" placeholder="e.g. Jane Doe" autocomplete="name">
+                  <i v-if="nameValid" class="fa-solid fa-circle-check state"></i>
+                  <i v-else-if="name" class="fa-solid fa-circle-xmark state"></i>
+                </div>
+                <small class="hint">{{ name && !nameValid ? 'Name must contain letters only.' : 'Letters only.' }}</small>
+              </div>
+
+              <div class="field" :class="{ invalid: phone && !phoneValid, valid: phoneValid }">
+                <label for="phone">Phone</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-phone"></i>
+                  <input id="phone" type="tel" v-model="phone" placeholder="e.g. 07123456789" autocomplete="tel">
+                  <i v-if="phoneValid" class="fa-solid fa-circle-check state"></i>
+                  <i v-else-if="phone" class="fa-solid fa-circle-xmark state"></i>
+                </div>
+                <small class="hint">{{ phone && !phoneValid ? 'Phone must contain numbers only.' : 'Numbers only.' }}</small>
+              </div>
+
+              <!-- Always visible; only enabled when Name and Phone are valid -->
+              <button class="btn btn-primary btn-lg checkout-btn" v-on:click="checkout" :disabled="!canCheckout">
+                <template v-if="submitting"><i class="fa-solid fa-circle-notch fa-spin"></i> Submitting…</template>
+                <template v-else><i class="fa-solid fa-lock"></i> Checkout · {{ formatPrice(cartTotal) }}</template>
+              </button>
+              <p class="hint error" v-if="checkoutError">{{ checkoutError }}</p>
+              <p class="secure"><i class="fa-solid fa-shield-halved"></i> Pay at your first class. No card needed today.</p>
+            </aside>
+          </div>
+        </template>
       </div>
     </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="brand light">
+          <span class="brand-mark"><i class="fa-solid fa-bell"></i></span>
+          <span class="brand-name">{{ siteName }}</span>
+        </div>
+        <p>After school classes and activities for curious kids.</p>
+        <p class="small">CST3144 Full Stack Development coursework · M01045573 · Built with Vue.js, Express.js and MongoDB Atlas</p>
+      </div>
+    </footer>
+
+    <!-- ===================== NOTIFICATIONS ===================== -->
+    <transition-group tag="div" name="toast" class="toasts" aria-live="polite">
+      <div v-for="toast in toasts" :key="toast.id" class="toast">
+        <span class="toast-icon"><i :class="toast.icon"></i></span>
+        <div class="toast-text">
+          <strong>{{ toast.message }}</strong>
+          <small v-if="toast.detail">{{ toast.detail }}</small>
+        </div>
+        <button v-if="toast.undo" class="toast-undo" v-on:click="undoToast(toast)">Undo</button>
+        <button class="toast-close" v-on:click="dismissToast(toast.id)" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </transition-group>
   </div>
 
   <script src="app.js"></script>
