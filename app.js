@@ -39,7 +39,19 @@ createApp({
       submitting: false,
       checkoutError: '',
       confirmation: null, // details of the last order, shown after checkout
+      searchQuery: '',
+      searchTimer: null,
+      requestCounter: 0,  // used to ignore out-of-date responses
     };
+  },
+
+  watch: {
+    // Search as the user types. Waits 300 ms after the last key press so
+    // we do not send a request for every single letter.
+    searchQuery() {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(() => this.loadLessons(), 300);
+    },
   },
 
   computed: {
@@ -107,20 +119,44 @@ createApp({
       });
     },
 
-    // GET /lessons - retrieves all the lessons.
+    // Loads the lessons to show from the back-end:
+    //  - GET /lessons          when there is no search text
+    //  - GET /search?q=<text>  when the user has typed something
+    //    (the search itself happens on the server, in MongoDB)
     loadLessons() {
+      const query = this.searchQuery.trim();
+      const path = query ? `/search?q=${encodeURIComponent(query)}` : '/lessons';
+
+      const requestId = ++this.requestCounter;
       this.loading = true;
       this.error = '';
-      return this.apiFetch('/lessons')
+
+      return this.apiFetch(path)
         .then((lessons) => {
+          if (requestId !== this.requestCounter) return; // a newer request was sent
           this.lessons = lessons;
+          this.refreshCartLessons(lessons);
         })
         .catch((err) => {
+          if (requestId !== this.requestCounter) return;
           this.error = `Could not load lessons: ${err.message}`;
         })
         .finally(() => {
-          this.loading = false;
+          if (requestId === this.requestCounter) this.loading = false;
         });
+    },
+
+    // Keeps the copies of lessons stored in the cart up to date with the
+    // latest data from the server (e.g. spaces).
+    refreshCartLessons(lessons) {
+      for (const item of this.cart) {
+        const fresh = lessons.find((l) => l._id === item.lesson._id);
+        if (fresh) item.lesson = { ...fresh };
+      }
+    },
+
+    clearSearch() {
+      this.searchQuery = '';
     },
 
     // How many spaces of this lesson are already in the cart.

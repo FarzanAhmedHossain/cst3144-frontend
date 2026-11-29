@@ -253,3 +253,18 @@ select:focus, input:focus { outline: 2px solid var(--primary); outline-offset: 1
 .confirmation > i { font-size: 2.4rem; color: var(--success); }
 .confirmation h3 { margin: 0 0 6px; color: var(--success); }
 .muted { color: var(--muted); font-size: 0.9rem; }
+
+/* ---------- Search ---------- */
+
+.search-control { flex: 1 1 260px; }
+.search-box { position: relative; }
+.search-box input { width: 100%; padding-right: 36px; }
+.clear-btn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--muted);
+}

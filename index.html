@@ -34,6 +34,16 @@
     <!-- ===================== LESSONS PAGE ===================== -->
     <main class="container" v-if="!showCart">
       <section class="toolbar">
+        <div class="control search-control">
+          <label for="search"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
+          <div class="search-box">
+            <input id="search" type="search" v-model="searchQuery"
+                   placeholder="Subject, location, price or spaces…">
+            <button v-if="searchQuery" class="clear-btn" v-on:click="clearSearch" title="Clear search">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
         <div class="control">
           <label for="sort-by"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by</label>
           <select id="sort-by" v-model="sortBy">
@@ -54,6 +64,10 @@
 
       <p v-if="loading" class="status"><i class="fa-solid fa-spinner fa-spin"></i> Loading lessons…</p>
       <p v-if="error" class="status error"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
+
+      <p v-if="!loading && !error && lessons.length === 0" class="status">
+        <i class="fa-solid fa-circle-info"></i> No lessons match your search.
+      </p>
 
       <section class="lesson-grid">
         <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
