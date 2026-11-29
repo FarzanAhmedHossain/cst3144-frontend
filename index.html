@@ -19,6 +19,7 @@
         <i class="fa-solid fa-graduation-cap"></i>
         <h1>{{ siteName }}</h1>
       </div>
+      <span class="cart-summary"><i class="fa-solid fa-cart-shopping"></i> {{ cartCount }}</span>
     </header>
 
     <main class="container">
@@ -53,7 +54,20 @@
             <h2>{{ lesson.topic }}</h2>
             <p><i class="fa-solid fa-location-dot"></i> <strong>Location:</strong> {{ lesson.location }}</p>
             <p><i class="fa-solid fa-sterling-sign"></i> <strong>Price:</strong> {{ formatPrice(lesson.price) }}</p>
-            <p><i class="fa-solid fa-users"></i> <strong>Spaces:</strong> {{ lesson.space }}</p>
+            <p><i class="fa-solid fa-users"></i> <strong>Spaces:</strong> {{ spacesLeft(lesson) }}</p>
+          </div>
+          <div class="lesson-actions">
+            <!-- Always visible; only enabled while there are spaces left -->
+            <button class="btn-primary add-btn"
+                    v-on:click="addToCart(lesson)"
+                    :disabled="spacesLeft(lesson) === 0">
+              <template v-if="spacesLeft(lesson) > 0">
+                <i class="fa-solid fa-cart-plus"></i> Add to cart
+              </template>
+              <template v-else>
+                <i class="fa-solid fa-ban"></i> Fully booked
+              </template>
+            </button>
           </div>
         </article>
       </section>

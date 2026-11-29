@@ -28,10 +28,16 @@ createApp({
       error: '',
       sortBy: 'topic',  // topic | location | price | spaces
       sortOrder: 'asc', // asc | desc
+      cart: [],         // [{ lesson, quantity }] - one entry per lesson
     };
   },
 
   computed: {
+    // Total number of spaces in the cart.
+    cartCount() {
+      return this.cart.reduce((sum, item) => sum + item.quantity, 0);
+    },
+
     // The lessons in the order chosen by the user. Works on a copy so the
     // original array from the API is left untouched.
     sortedLessons() {
@@ -91,9 +97,29 @@ createApp({
         });
     },
 
-    // Spaces still available for a lesson.
+    // How many spaces of this lesson are already in the cart.
+    cartQuantity(lessonId) {
+      const item = this.cart.find((i) => i.lesson._id === lessonId);
+      return item ? item.quantity : 0;
+    },
+
+    // Spaces still available for a lesson = spaces in the database minus
+    // the spaces this user has already put in the cart.
     spacesLeft(lesson) {
-      return lesson.space;
+      return lesson.space - this.cartQuantity(lesson._id);
+    },
+
+    // Called by the "Add to cart" button (v-on:click). Adds ONE space to the
+    // cart, which reduces the spaces left by one. Does nothing at 0 spaces.
+    addToCart(lesson) {
+      if (this.spacesLeft(lesson) <= 0) return;
+
+      const item = this.cart.find((i) => i.lesson._id === lesson._id);
+      if (item) {
+        item.quantity++;
+      } else {
+        this.cart.push({ lesson: { ...lesson }, quantity: 1 });
+      }
     },
 
     formatPrice(price) {
