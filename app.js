@@ -26,7 +26,35 @@ createApp({
       lessons: [],      // lessons currently shown (from the API)
       loading: false,
       error: '',
+      sortBy: 'topic',  // topic | location | price | spaces
+      sortOrder: 'asc', // asc | desc
     };
+  },
+
+  computed: {
+    // The lessons in the order chosen by the user. Works on a copy so the
+    // original array from the API is left untouched.
+    sortedLessons() {
+      const direction = this.sortOrder === 'asc' ? 1 : -1;
+      const valueOf = (lesson) => {
+        if (this.sortBy === 'spaces') return this.spacesLeft(lesson);
+        return lesson[this.sortBy];
+      };
+
+      return [...this.lessons].sort((a, b) => {
+        const x = valueOf(a);
+        const y = valueOf(b);
+        let result = typeof x === 'string'
+          ? x.localeCompare(y, undefined, { sensitivity: 'base' })
+          : x - y;
+        if (result === 0) {
+          // Same value: keep a stable, predictable order by subject.
+          result = a.topic.localeCompare(b.topic);
+          return result;
+        }
+        return result * direction;
+      });
+    },
   },
 
   created() {
@@ -61,6 +89,11 @@ createApp({
         .finally(() => {
           this.loading = false;
         });
+    },
+
+    // Spaces still available for a lesson.
+    spacesLeft(lesson) {
+      return lesson.space;
     },
 
     formatPrice(price) {

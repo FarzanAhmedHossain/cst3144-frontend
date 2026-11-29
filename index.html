@@ -22,11 +22,30 @@
     </header>
 
     <main class="container">
+      <section class="toolbar">
+        <div class="control">
+          <label for="sort-by"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by</label>
+          <select id="sort-by" v-model="sortBy">
+            <option value="topic">Subject</option>
+            <option value="location">Location</option>
+            <option value="price">Price</option>
+            <option value="spaces">Spaces</option>
+          </select>
+        </div>
+        <div class="control">
+          <span class="label">Order</span>
+          <div class="radio-group">
+            <label><input type="radio" value="asc" v-model="sortOrder"> Ascending</label>
+            <label><input type="radio" value="desc" v-model="sortOrder"> Descending</label>
+          </div>
+        </div>
+      </section>
+
       <p v-if="loading" class="status"><i class="fa-solid fa-spinner fa-spin"></i> Loading lessons…</p>
       <p v-if="error" class="status error"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
 
       <section class="lesson-grid">
-        <article class="lesson-card" v-for="lesson in lessons" :key="lesson._id">
+        <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
           <div class="lesson-media">
             <i :class="lesson.icon" aria-hidden="true"></i>
           </div>

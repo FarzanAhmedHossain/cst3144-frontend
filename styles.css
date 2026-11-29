@@ -126,3 +126,35 @@ button:disabled {
 .lesson-body p { margin: 4px 0; color: var(--muted); }
 .lesson-body p i { width: 18px; color: var(--primary); text-align: center; }
 .lesson-body strong { color: var(--text); }
+
+/* ---------- Toolbar (sort / search / teacher) ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.control { display: flex; flex-direction: column; gap: 6px; }
+.control > label, .control .label { font-weight: 600; font-size: 0.9rem; }
+
+select, input[type="text"], input[type="search"], input[type="tel"] {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  min-width: 180px;
+}
+
+select:focus, input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.radio-group { display: flex; gap: 14px; padding: 9px 0; }
+.radio-group label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
