@@ -43,6 +43,7 @@ createApp({
       searchTimer: null,
       teachers: [],          // from GET /teachers
       selectedTeacherId: '', // '' = all teachers
+      brokenImages: {},      // lesson ids whose image could not be loaded
       requestCounter: 0,  // used to ignore out-of-date responses
     };
   },
@@ -302,6 +303,17 @@ createApp({
     continueShopping() {
       this.confirmation = null;
       this.showCart = false;
+    },
+
+    // Lesson images come from the back-end's static file middleware.
+    imageUrl(lesson) {
+      return `${API_BASE}/images/${encodeURIComponent(lesson.image)}`;
+    },
+
+    // If the image does not exist (the server answers 404) we show the
+    // lesson's Font Awesome icon instead.
+    imageFailed(lesson) {
+      this.brokenImages[lesson._id] = true;
     },
 
     formatPrice(price) {

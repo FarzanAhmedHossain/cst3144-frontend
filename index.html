@@ -87,7 +87,10 @@
       <section class="lesson-grid">
         <article class="lesson-card" v-for="lesson in sortedLessons" :key="lesson._id">
           <div class="lesson-media">
-            <i :class="lesson.icon" aria-hidden="true"></i>
+            <img v-if="lesson.image && !brokenImages[lesson._id]"
+                 :src="imageUrl(lesson)" :alt="lesson.topic"
+                 v-on:error="imageFailed(lesson)">
+            <i v-else :class="lesson.icon" aria-hidden="true"></i>
           </div>
           <div class="lesson-body">
             <h2>{{ lesson.topic }}</h2>
